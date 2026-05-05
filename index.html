@@ -176,12 +176,8 @@
         ];
 
         const equivalencyDatabase = {
-            "Introduction to programming": "CS 101: Fundamentals",
-            "Calculus 1": "MATH 1001: Analysis I",
-            "English practical course C1-1": "ENG 101: Composition",
-            "Data Structures and algorithms": "CS 202: Algorithms",
-            "Differential Equations": "MATH 301: Advanced Math",
-            "Object Oriented Programming": "CS 102: Java Programming",
+            "Data Structures and algorithms": "Introduction to C",
+            "Statistics": "Calculus 1",
         };
 
         function init() {
@@ -199,28 +195,32 @@
         }
 
         function performTransfer() {
-            const equivBody = document.getElementById('equivBody');
-            const transferSection = document.getElementById('transferSection');
-            
-            equivBody.innerHTML = '';
+    const equivBody = document.getElementById('equivBody');
+    const transferSection = document.getElementById('transferSection');
+    
+    equivBody.innerHTML = '';
 
-            const passedOnes = myCourses.filter(c => c.passed === "Yes");
+    const passedOnes = myCourses.filter(c => c.passed === "Yes");
 
-            passedOnes.forEach(c => {
-                const row = document.createElement('tr');
-                const match = equivalencyDatabase[c.name] || "N/A";
-                
-                row.innerHTML = `
-                    <td>${c.name}</td>
-                    <td><strong>${match}</strong></td>
-                `;
-                equivBody.appendChild(row);
-            });
+    passedOnes.forEach(c => {
+        const row = document.createElement('tr');
+        
+        const courseKey = Object.keys(equivalencyDatabase).find(
+            key => key.toLowerCase() === c.name.toLowerCase()
+        );
+        
+        const match = courseKey ? equivalencyDatabase[courseKey] : "N/A";
+        
+        row.innerHTML = `
+            <td>${c.name}</td>
+            <td><strong>${match}</strong></td>
+        `;
+        equivBody.appendChild(row);
+    });
 
-            transferSection.classList.remove('hidden');
-            
-            transferSection.scrollIntoView({ behavior: 'smooth' });
-        }
+    transferSection.classList.remove('hidden');
+    transferSection.scrollIntoView({ behavior: 'smooth' });
+}
 
         window.onload = init;
     </script>
