@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academic Transfer Planner</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --success: #059669;
+            --bg: #f8fafc;
+            --text: #1e293b;
+        }
+
+        body { 
+            font-family: 'Inter', system-ui, -apple-system, sans-serif; 
+            line-height: 1.5; 
+            max-width: 900px; 
+            margin: 0 auto; 
+            padding: 40px 20px; 
+            background-color: var(--bg);
+            color: var(--text);
+        }
+
+        .container {
+            background: white; 
+            padding: 30px; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+
+        h1 { color: var(--primary); margin-top: 0; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
+        h2 { color: #475569; margin-top: 30px; font-size: 1.25rem; }
+
+        .program-info {
+            background: #eff6ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 15px;
+            background: white;
+        }
+
+        th, td { 
+            border: 1px solid #e2e8f0; 
+            padding: 12px 15px; 
+            text-align: left; 
+        }
+
+        th { background-color: #f1f5f9; font-weight: 600; }
+
+        .status-yes { color: var(--success); font-weight: bold; }
+        .status-no { color: #dc2626; }
+
+        select, button { 
+            padding: 10px 16px; 
+            font-size: 14px; 
+            border-radius: 6px; 
+            border: 1px solid #cbd5e1;
+            outline: none;
+        }
+
+        button { 
+            background-color: var(--primary); 
+            color: white; 
+            border: none; 
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover { background-color: #1d4ed8; }
+
+        .hidden { display: none; }
+        
+        .result-table {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Transfer Planner</h1>
+        
+        <div class="program-info">
+            <strong>Current Program:</strong> Computer Engineering
+        </div>
+
+        <div class="controls">
+            <label for="targetProgram">Target Program:</label>
+            <select id="targetProgram">
+                <option value="Civil Engineering">Civil Engineering</option>
+                <option value="Electrical and Electronics Engineering">Electrical and Electronics Engineering</option>
+                <option value="Computer Science">Computer Science</option>
+            </select>
+            <button onclick="performTransfer()">Transfer</button>
+        </div>
+
+        <h2>My Academic Record</h2>
+        <table id="courseTable">
+            <thead>
+                <tr>
+                    <th>Course Name (Argus System)</th>
+                    <th>Passed</th>
+                </tr>
+            </thead>
+            <tbody id="courseBody">
+                </tbody>
+        </table>
+
+        <div id="transferSection" class="hidden">
+            <hr style="margin: 40px 0; border: 0; border-top: 1px solid #e2e8f0;">
+            <h2>Transfer Equivalency Results</h2>
+            <table class="result-table">
+                <thead>
+                    <tr>
+                        <th>Your Completed Course</th>
+                        <th>Target Program Equivalent</th>
+                    </tr>
+                </thead>
+                <tbody id="equivBody">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const myCourses = [
+            { name: "English practical course C1-1", passed: "Yes" },
+            { name: "English practical course C1-2", passed: "Yes" },
+            { name: "Calculus 1", passed: "No" },
+            { name: "Calculus 1", passed: "No" },
+            { name: "Calculus 1", passed: "Yes" },
+            { name: "Introduction to modern thought", passed: "No" },
+            { name: "Introduction to modern thought", passed: "Yes" },
+            { name: "Calculus 1", passed: "No" },
+            { name: "Introduction to C", passed: "No" },
+            { name: "Introduction to C", passed: "Yes" },
+            { name: "Data Structures and algorithms", passed: "Yes" },
+            { name: "Cybersecurity and ethics", passed: "No" },
+            { name: "Computer and society", passed: "Yes" },
+            { name: "Computer organization", passed: "No" },
+            { name: "Computer organization", passed: "Yes" },
+            { name: "Object oriented programming", passed: "Yes" },
+            { name: "Project management", passed: "Yes" },
+            { name: "Physics 1", passed: "No" },
+            { name: "Physics 1 (including lab)", passed: "No" },
+            { name: "Introduction to programming", passed: "Yes" },
+
+
+
+            { name: "System programming", passed: "Yes" },
+            { name: "Web Programming", passed: "Yes" },
+            { name: "Network systems", passed: "Yes" },
+            { name: "functional programming", passed: "Yes" },
+            { name: "Introduction to Artificial Intelligence", passed: "Yes" }
+        ];
+
+        const equivalencyDatabase = {
+            "Introduction to programming": "CS 101: Fundamentals",
+            "Calculus 1": "MATH 1001: Analysis I",
+            "English practical course C1-1": "ENG 101: Composition",
+            "Data Structures and algorithms": "CS 202: Algorithms",
+            "Differential Equations": "MATH 301: Advanced Math",
+            "Object Oriented Programming": "CS 102: Java Programming",
+        };
+
+        function init() {
+            const tbody = document.getElementById('courseBody');
+            myCourses.forEach(course => {
+                const row = document.createElement('tr');
+                const statusClass = course.passed === "Yes" ? "status-yes" : "status-no";
+                
+                row.innerHTML = `
+                    <td>${course.name}</td>
+                    <td class="${statusClass}">${course.passed}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function performTransfer() {
+            const equivBody = document.getElementById('equivBody');
+            const transferSection = document.getElementById('transferSection');
+            
+            equivBody.innerHTML = '';
+
+            const passedOnes = myCourses.filter(c => c.passed === "Yes");
+
+            passedOnes.forEach(c => {
+                const row = document.createElement('tr');
+                const match = equivalencyDatabase[c.name] || "N/A";
+                
+                row.innerHTML = `
+                    <td>${c.name}</td>
+                    <td><strong>${match}</strong></td>
+                `;
+                equivBody.appendChild(row);
+            });
+
+            transferSection.classList.remove('hidden');
+            
+            transferSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
